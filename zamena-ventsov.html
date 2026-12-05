@@ -201,44 +201,36 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   .lines h3 { font-weight: 600; font-size: var(--v-t-base); margin: 0; }
   .lines p { grid-column: 2; color: var(--v-ink-soft); font-size: var(--v-t-sm); max-width: 56ch; margin: 0; }
 
-  /* ---- объекты: реальные дома с фото и описанием работ ------------------- */
+  /* ---- разбор объекта: локальный ремонт и восстановление дома ------------ */
   .cases { padding-block: var(--v-8); border-bottom: 1px solid var(--v-hair); }
-  .cases__head { max-width: 62ch; }
+  .cases + .cases { padding-top: 0; }
+  .cases__head { max-width: 74ch; }
   .cases__head .v-label { display: block; margin-bottom: var(--v-3); }
-  .cases__head h2 { font-size: var(--v-t-2xl); max-width: 22ch; }
-  .cases__head p { margin-top: var(--v-4); color: var(--v-ink-soft); }
-  .case { margin-top: var(--v-8); padding-top: var(--v-6); border-top: 1px solid var(--v-hair-strong); }
-  .case__head { display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--v-2) var(--v-4); align-items: baseline; }
-  .case__num { font-family: var(--v-font-display); font-weight: 600; font-size: var(--v-t-sm); color: var(--v-accent); font-variant-numeric: tabular-nums; padding-top: .35em; }
-  .case h3 { font-family: var(--v-font-display); font-weight: 700; font-size: var(--v-t-xl); letter-spacing: -.015em; line-height: 1.12; max-width: 30ch; }
-  .case__meta { grid-column: 2; font-size: var(--v-t-xs); letter-spacing: var(--v-track-wide); text-transform: uppercase; font-weight: 500; color: var(--v-ink-soft); }
-  .case__body { margin-top: var(--v-5); padding-left: calc(2.2rem + var(--v-4)); max-width: 72ch; }
-  .case__body > p { color: var(--v-ink-soft); }
-  .case__body > p + p { margin-top: var(--v-4); }
-  .case__what { margin-top: var(--v-5); font-size: var(--v-t-sm); font-weight: 600; color: var(--v-ink); }
-  .case__list { margin: var(--v-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--v-2); }
-  .case__list li { font-size: var(--v-t-sm); color: var(--v-ink); padding-left: 1.4em; position: relative; }
-  .case__list li::before { content: ""; position: absolute; left: 0; top: .5em; width: .5em; height: .5em; border: 2px solid var(--v-accent); }
-  .case__result { margin-top: var(--v-5); padding-top: var(--v-4); border-top: 1px solid var(--v-hair); color: var(--v-ink); }
-  .case__result b { color: var(--v-ink); font-weight: 600; }
-  .case__gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--v-4) var(--v-4); margin: var(--v-6) 0 0; padding-left: calc(2.2rem + var(--v-4)); align-items: start; }
-  .case__fig { margin: 0; }
-  .case__fig .fig { overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
-  .case__fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .case__fig--wide { grid-column: span 2; }
-  .case__fig--wide .fig { aspect-ratio: 16 / 10; }
-  .case__fig figcaption { padding-top: var(--v-3); font-size: var(--v-t-sm); color: var(--v-ink-soft); max-width: 34ch; }
+  .cases__head h2 { font-size: var(--v-t-2xl); max-width: 28ch; }
+  .cases .cases__meta { margin-top: var(--v-3); font-size: var(--v-t-xs); letter-spacing: var(--v-track-wide); text-transform: uppercase; font-weight: 500; color: var(--v-ink-soft); }
+  .cases__body { margin-top: var(--v-5); max-width: 72ch; }
+  .cases__body > p { color: var(--v-ink-soft); }
+  .cases__body > p + p { margin-top: var(--v-4); }
+  .cases .cases__what { margin-top: var(--v-5); font-size: var(--v-t-sm); font-weight: 600; color: var(--v-ink); }
+  .cases .cases__list { margin: var(--v-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--v-2); }
+  .cases__list li { font-size: var(--v-t-sm); color: var(--v-ink); padding-left: 1.4em; position: relative; }
+  .cases__list li::before { content: ""; position: absolute; left: 0; top: .5em; width: .5em; height: .5em; border: 2px solid var(--v-accent); }
+  .cases .cases__result { margin-top: var(--v-6); padding-top: var(--v-4); border-top: 1px solid var(--v-hair); color: var(--v-ink); }
+  .cases__result b { font-weight: 600; }
+  .cases__gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--v-4); margin: var(--v-6) 0 0; align-items: start; }
+  .cases__fig { margin: 0; }
+  .cases__fig .fig { overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
+  .cases__fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cases__fig--wide { grid-column: span 2; }
+  .cases__fig--wide .fig { aspect-ratio: 16 / 10; }
+  .cases__fig figcaption { padding-top: var(--v-3); font-size: var(--v-t-sm); color: var(--v-ink-soft); max-width: 34ch; }
   @media (max-width: 860px) {
-    .case__body, .case__gal { padding-left: 0; }
-    .case__gal { grid-template-columns: 1fr 1fr; }
+    .cases__gal { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 600px) {
-    .case { margin-top: var(--v-7); }
-    .case__head { grid-template-columns: 1fr; }
-    .case__meta { grid-column: 1; }
-    .case__gal { grid-template-columns: 1fr; }
-    .case__fig--wide { grid-column: auto; }
-    .case__fig--wide .fig { aspect-ratio: 4 / 3; }
+    .cases__gal { grid-template-columns: 1fr; }
+    .cases__fig--wide { grid-column: auto; }
+    .cases__fig--wide .fig { aspect-ratio: 4 / 3; }
   }
 
   /* ---- цены -------------------------------------------------------------- */
@@ -496,78 +488,73 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
       </div>
     </section>
 
-    <!-- ОБЪЕКТЫ: два реальных дома, фото и описания от заказчика -->
-    <section class="cases" data-v-act="flow" aria-label="Наши объекты: ремонт венцов и восстановление дома">
+    <!-- ОБЪЕКТ 01: локальный ремонт участка бревна, Полазна -->
+    <section class="cases" data-v-act="flow" aria-label="Замена участка бревна без разборки сруба">
       <div class="v-wrap">
         <div class="cases__head" data-v-in data-v-stagger="60">
-          <span class="v-label">Объекты</span>
-          <h2 class="v-display">Два дома, которые не пришлось сносить</h2>
-          <p>Фото и описания с наших работ: в одном доме спасли участок бревна в середине стены, во втором восстановили разрушенный фундамент и нижние венцы.</p>
+          <span class="v-label">Локальный ремонт</span>
+          <h2 class="v-display">Замена участка бревна без разборки сруба</h2>
+          <p class="cases__meta">Полазна, Пермский край · лето 2026</p>
         </div>
+        <div class="cases__body" data-v-in data-v-stagger="60">
+          <p>Владелец деревянного дома обратился с необычной проблемой: бревно начало гнить не в нижних венцах, а в середине стены. Разбирать сруб и менять венец целиком не понадобилось.</p>
+          <p class="cases__what">Что сделали</p>
+          <ul class="cases__list">
+            <li>Удалили поражённую гнилью древесину до здорового основания</li>
+            <li>Изготовили и установили вставку из бруса</li>
+            <li>Придали новой древесине округлую форму, повторяющую профиль существующих брёвен</li>
+            <li>Восстановили внешний вид фасада</li>
+          </ul>
+          <p class="cases__result"><b>Результат:</b> повреждённый участок восстановлен без разборки стены. После отделки место ремонта практически не отличить от остальных брёвен: конструкция сохранена, расходы меньше, срок службы дома продлён.</p>
+        </div>
+        <div class="cases__gal" data-v-in data-v-stagger="70">
+          <figure class="cases__fig cases__fig--wide">
+            <div class="fig"><img src="assets/vency-polazna-process.webp" alt="Вставка из бруса в стене сруба на месте повреждённого бревна" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>В процессе ремонта: повреждённая древесина удалена, в стене установлена вставка из бруса.</figcaption>
+          </figure>
+          <figure class="cases__fig">
+            <div class="fig"><img src="assets/vency-polazna-after.webp" alt="Новые венцы в углу сруба после замены" width="900" height="1200" loading="lazy" decoding="async"></div>
+            <figcaption>После ремонта: восстановлены форма бревна и внешний вид фасада.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
 
-        <article class="case" data-v-in data-v-stagger="60">
-          <header class="case__head">
-            <span class="case__num">01</span>
-            <h3>Участок бревна в середине стены заменили без разборки сруба</h3>
-            <p class="case__meta">Полазна, Пермский край · лето 2026</p>
-          </header>
-          <div class="case__body">
-            <p>Владелец деревянного дома обратился с необычной проблемой: бревно начало гнить не в нижних венцах, а в середине стены.</p>
-            <p class="case__what">Что сделали</p>
-            <ul class="case__list">
-              <li>Удалили поражённую гнилью древесину до здорового основания</li>
-              <li>Изготовили и установили вставку из бруса</li>
-              <li>Придали новой древесине округлую форму, повторяющую профиль существующих брёвен</li>
-              <li>Восстановили внешний вид фасада</li>
-            </ul>
-            <p class="case__result"><b>Результат:</b> повреждённый участок восстановлен без разборки стены. После отделки место ремонта практически не отличить от остальных брёвен: конструкция сохранена, расходы меньше, срок службы дома продлён.</p>
-          </div>
-          <div class="case__gal" data-v-in data-v-stagger="70">
-            <figure class="case__fig case__fig--wide">
-              <div class="fig"><img src="assets/vency-polazna-process.webp" alt="Вставка из бруса в стене сруба на месте повреждённого бревна" width="1200" height="900" loading="lazy" decoding="async"></div>
-              <figcaption>В процессе ремонта: повреждённая древесина удалена, в стене установлена вставка из бруса.</figcaption>
-            </figure>
-            <figure class="case__fig">
-              <div class="fig"><img src="assets/vency-polazna-after.webp" alt="Новые венцы в углу сруба после замены" width="900" height="1200" loading="lazy" decoding="async"></div>
-              <figcaption>После ремонта: восстановлены форма бревна и внешний вид фасада.</figcaption>
-            </figure>
-          </div>
-        </article>
-
-        <article class="case" data-v-in data-v-stagger="60">
-          <header class="case__head">
-            <span class="case__num">02</span>
-            <h3>Дом с разрушенным фундаментом восстановили, а не снесли</h3>
-            <p class="case__meta">Новые Ляды, Пермь</p>
-          </header>
-          <div class="case__body">
-            <p>Фундамент дома практически разрушился, нижние венцы сгнили, часть стены между окнами пришла в негодность. Строительство нового дома владельцы не рассматривали: задачей было сохранить существующий.</p>
-            <p class="case__what">Что сделали</p>
-            <ul class="case__list">
-              <li>Восстановили фундамент дома</li>
-              <li>Заменили сгнившие нижние венцы новым брусом</li>
-              <li>Восстановили повреждённую часть фасадной стены</li>
-              <li>Вместо трёх старых окон поставили одно большое современное окно</li>
-              <li>Утеплили цоколь</li>
-              <li>Подготовили восстановленный участок стены к дальнейшей отделке</li>
-            </ul>
-            <p class="case__result"><b>Результат:</b> дом сохранён, несущие конструкции восстановлены, строительство нового жилья не понадобилось. Даже если состояние дома кажется критическим, не спешите с решением о сносе: реконструкция часто дешевле нового строительства.</p>
-          </div>
-          <div class="case__gal" data-v-in data-v-stagger="70">
-            <figure class="case__fig">
-              <div class="fig"><img src="assets/vency-lyady-demontazh.webp" alt="Дом поднят на домкратах, демонтаж разрушенных нижних венцов" width="900" height="1200" loading="lazy" decoding="async"></div>
-              <figcaption>Демонтаж разрушенных нижних венцов и восстановление фундамента.</figcaption>
-            </figure>
-            <figure class="case__fig">
-              <div class="fig"><img src="assets/vency-lyady-wall.webp" alt="Сгнившие нижние венцы дома в процессе реконструкции" width="900" height="1200" loading="lazy" decoding="async"></div>
-              <figcaption>Состояние бревенчатой стены в процессе реконструкции.</figcaption>
-            </figure>
-            <figure class="case__fig">
-              <div class="fig"><img src="assets/vency-lyady-result.webp" alt="Новые нижние венцы, большое окно и утеплённый цоколь после ремонта" width="900" height="1037" loading="lazy" decoding="async"></div>
-              <figcaption>Результат: новые нижние венцы, современное окно и утеплённый цоколь.</figcaption>
-            </figure>
-          </div>
-        </article>
+    <!-- ОБЪЕКТ 02: восстановление дома вместо сноса, Новые Ляды -->
+    <section class="cases" data-v-act="flow" aria-label="Дом с разрушенным фундаментом восстановили, а не снесли">
+      <div class="v-wrap">
+        <div class="cases__head" data-v-in data-v-stagger="60">
+          <span class="v-label">Восстановление дома</span>
+          <h2 class="v-display">Дом с разрушенным фундаментом восстановили, а не снесли</h2>
+          <p class="cases__meta">Новые Ляды, Пермь</p>
+        </div>
+        <div class="cases__body" data-v-in data-v-stagger="60">
+          <p>Фундамент дома практически разрушился, нижние венцы сгнили, часть стены между окнами пришла в негодность. Строительство нового дома владельцы не рассматривали: задачей было сохранить существующий.</p>
+          <p class="cases__what">Что сделали</p>
+          <ul class="cases__list">
+            <li>Восстановили фундамент дома</li>
+            <li>Заменили сгнившие нижние венцы новым брусом</li>
+            <li>Восстановили повреждённую часть фасадной стены</li>
+            <li>Вместо трёх старых окон поставили одно большое современное окно</li>
+            <li>Утеплили цоколь</li>
+            <li>Подготовили восстановленный участок стены к дальнейшей отделке</li>
+          </ul>
+          <p class="cases__result"><b>Результат:</b> дом сохранён, несущие конструкции восстановлены, строительство нового жилья не понадобилось. Даже если состояние дома кажется критическим, не спешите с решением о сносе: реконструкция часто дешевле нового строительства.</p>
+        </div>
+        <div class="cases__gal" data-v-in data-v-stagger="70">
+          <figure class="cases__fig">
+            <div class="fig"><img src="assets/vency-lyady-demontazh.webp" alt="Дом поднят на домкратах, демонтаж разрушенных нижних венцов" width="900" height="1200" loading="lazy" decoding="async"></div>
+            <figcaption>Демонтаж разрушенных нижних венцов и восстановление фундамента.</figcaption>
+          </figure>
+          <figure class="cases__fig">
+            <div class="fig"><img src="assets/vency-lyady-wall.webp" alt="Сгнившие нижние венцы дома в процессе реконструкции" width="900" height="1200" loading="lazy" decoding="async"></div>
+            <figcaption>Состояние бревенчатой стены в процессе реконструкции.</figcaption>
+          </figure>
+          <figure class="cases__fig">
+            <div class="fig"><img src="assets/vency-lyady-result.webp" alt="Новые нижние венцы, большое окно и утеплённый цоколь после ремонта" width="900" height="1037" loading="lazy" decoding="async"></div>
+            <figcaption>Результат: новые нижние венцы, современное окно и утеплённый цоколь.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
