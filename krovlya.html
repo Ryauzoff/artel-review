@@ -2,6 +2,43 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<!-- Счётчик Авито Рекламы, ID 6779980 -->
+<script type="text/javascript">
+var _apxl = window._apxl || (window._apxl = []);
+_apxl.push({
+    id: 6779980,
+    start: (new Date()).getTime()
+});
+_apxl.q = _apxl.q || [];
+_apxl.sendEvent = _apxl.sendEvent || function (args) {
+    _apxl.q.push([args, location.href, (new Date()).getTime()]);
+};
+(function (d, w, id) {
+    if (d.getElementById(id)) return;
+    var ts = d.createElement("script");
+    ts.type = "text/javascript";
+    ts.async = true;
+    ts.id = id;
+    ts.src = "https://ac.avito.ru/tag.js";
+    var f = function () {
+        var s = d.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(ts, s);
+    };
+    if (w.opera == "[object Opera]") {
+        d.addEventListener("DOMContentLoaded", f, false);
+    } else {
+        f();
+    }
+})(document, window, "apxl-code");
+</script>
+<noscript>
+    <div>
+        <img
+            src="https://www.avito.st/static/ims/235e1f90-308c-4bf5-91a3-07239fde0f2f_ai_icon_common_12x16.png"
+            style="position:absolute;left:-9999px;"
+            alt="Avito Pixel" />
+    </div>
+</noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ремонт и замена кровли деревянного дома в Перми · Артель мастеров</title>
 <meta name="description" content="Ремонт и замена кровли деревянного дома в Перми и Пермском крае: металлочерепица, профнастил, мягкая кровля, стропильная система, водостоки. Осмотр и смета в договоре. Монтаж от 800 ₽/м².">
@@ -696,6 +733,10 @@
       if (!r.ok) throw new Error('bad status');
       btn.hidden = true;
       okMsg.hidden = false;
+      // Заявка ушла, отправляем событие в счётчик Авито Рекламы
+      if (window._apxl && window._apxl.sendEvent) {
+        window._apxl.sendEvent({ type: 'reachGoal', id: 6779980, goalName: 'lead_form_submit' });
+      }
     }).catch(function () {
       failMsg.hidden = false;
     }).finally(function () {
