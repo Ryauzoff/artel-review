@@ -104,7 +104,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   .cover { background: #dfe4e8; position: relative; height: 100svh; overflow: hidden; }
   .cover [data-v-stage] { position: absolute; inset: 0; }
   .cover__stack { position: absolute; inset: 0; z-index: 1; }
-  .v-page .cover__img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 62% 50%; content-visibility: visible; will-change: clip-path; }
+  .v-page .cover__img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 62% 30%; content-visibility: visible; will-change: clip-path; }
   .cover__scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background:
       linear-gradient(to right, rgb(238 240 242 / .94) 0%, rgb(238 240 242 / .72) 34%, rgb(238 240 242 / 0) 60%),
@@ -410,7 +410,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
     <section class="cover" id="cover" data-v-act="flow" aria-label="Первый экран">
       <div data-v-stage>
         <div class="cover__stack">
-          <img class="cover__img" src="assets/frame.webp" alt="Деревянный дом поднят на домкратах, под стеной новый венец" width="1600" height="900" fetchpriority="high" decoding="async">
+          <img class="cover__img" src="assets/cover-ventsy.webp" alt="Деревянный дом после замены венцов: в стене свежие вставки бревна" width="1280" height="960" fetchpriority="high" decoding="async">
         </div>
         <div class="cover__scrim" aria-hidden="true"></div>
         <div class="v-wrap title">
