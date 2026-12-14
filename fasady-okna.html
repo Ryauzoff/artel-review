@@ -207,13 +207,13 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   .gallery__head .v-label { display: block; margin-bottom: var(--v-3); }
   .gallery__head h2 { font-size: var(--v-t-2xl); max-width: 30ch; }
   .gallery .gallery__meta { margin-top: var(--v-3); font-size: var(--v-t-xs); letter-spacing: var(--v-track-wide); text-transform: uppercase; font-weight: 500; color: var(--v-ink-soft); }
-  .gallery__grid { columns: 2; column-gap: var(--v-5); margin-top: var(--v-6); }
-  .gallery .gallery__item { break-inside: avoid; margin: 0 0 var(--v-6); }
-  .gallery__item .fig { overflow: hidden; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
-  .gallery__item img { width: 100%; height: auto; display: block; }
+  .gallery__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--v-6) var(--v-5); margin-top: var(--v-6); align-items: start; }
+  .gallery .gallery__item { margin: 0; }
+  .gallery__item .fig { overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
+  .gallery__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .gallery__item figcaption { padding-top: var(--v-3); font-size: var(--v-t-sm); color: var(--v-ink-soft); max-width: 42ch; }
-  @media (max-width: 700px) {
-    .gallery__grid { columns: 1; }
+  @media (max-width: 600px) {
+    .gallery__grid { grid-template-columns: 1fr; }
   }
 
   /* ---- цены -------------------------------------------------------------- */
