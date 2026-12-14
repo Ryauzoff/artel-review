@@ -201,6 +201,21 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   .lines h3 { font-weight: 600; font-size: var(--v-t-base); margin: 0; }
   .lines p { grid-column: 2; color: var(--v-ink-soft); font-size: var(--v-t-sm); max-width: 56ch; margin: 0; }
 
+  /* ---- наши объекты: галерея работ --------------------------------------- */
+  .gallery { padding-block: var(--v-8); border-bottom: 1px solid var(--v-hair); }
+  .gallery__head { max-width: 74ch; }
+  .gallery__head .v-label { display: block; margin-bottom: var(--v-3); }
+  .gallery__head h2 { font-size: var(--v-t-2xl); max-width: 30ch; }
+  .gallery .gallery__meta { margin-top: var(--v-3); font-size: var(--v-t-xs); letter-spacing: var(--v-track-wide); text-transform: uppercase; font-weight: 500; color: var(--v-ink-soft); }
+  .gallery__grid { columns: 2; column-gap: var(--v-5); margin-top: var(--v-6); }
+  .gallery .gallery__item { break-inside: avoid; margin: 0 0 var(--v-6); }
+  .gallery__item .fig { overflow: hidden; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
+  .gallery__item img { width: 100%; height: auto; display: block; }
+  .gallery__item figcaption { padding-top: var(--v-3); font-size: var(--v-t-sm); color: var(--v-ink-soft); max-width: 42ch; }
+  @media (max-width: 700px) {
+    .gallery__grid { columns: 1; }
+  }
+
   /* ---- цены -------------------------------------------------------------- */
   .price { padding-block: var(--v-8); border-bottom: 1px solid var(--v-hair); background: var(--v-surface); }
   .price__head { margin-bottom: var(--v-6); }
@@ -453,6 +468,51 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
           <li><span>05</span><h3>Приёмка и уборка</h3><p>Принимаете работу по акту, оплата после приёмки, не вперёд. Вывозим строительный мусор, участок оставляем чище, чем приняли.</p></li>
         </ul>
         <div class="sec-cta"><a class="v-btn" href="#zayavka" data-open-form>Записаться на осмотр</a></div>
+      </div>
+    </section>
+
+    <!-- НАШИ ОБЪЕКТЫ: галерея работ по фасадам и окнам -->
+    <section class="gallery" data-v-act="flow" aria-label="Наши объекты: фасады и окна">
+      <div class="v-wrap">
+        <div class="gallery__head" data-v-in data-v-stagger="60">
+          <span class="v-label">Наши объекты</span>
+          <h2 class="v-display">Фасады и окна: наши работы</h2>
+          <p class="gallery__meta">Пермь и Пермский край</p>
+        </div>
+        <div class="gallery__grid" data-v-in data-v-stagger="70">
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-balcony.webp" alt="Деревянный дом с балконом и белыми перилами после отделки" width="1200" height="886" loading="lazy" decoding="async"></div>
+            <figcaption>Дом с белыми перилами и балконом.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-brick.webp" alt="Двухцветный дом после отделки: светлая обшивка и отделка под кирпич" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Двухцветный дом под кирпич.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-terrace.webp" alt="Сруб с угловой террасой, установлены новые окна" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Сруб с угловой террасой: новые окна.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-red.webp" alt="Красный бревенчатый дом с тёмными окнами после отделки" width="1170" height="1087" loading="lazy" decoding="async"></div>
+            <figcaption>Красный сруб с тёмными окнами.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-annex.webp" alt="Пристрой к дому с белым фасадом после отделки" width="1086" height="1448" loading="lazy" decoding="async"></div>
+            <figcaption>Пристрой с белым фасадом.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-dark.webp" alt="Тёмный фасад дома с деревянными вставками" width="1200" height="675" loading="lazy" decoding="async"></div>
+            <figcaption>Тёмный фасад с деревянными вставками.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-veranda.webp" alt="Деревянная веранда с синим цоколем после монтажа" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Веранда с синим цоколем.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/fasad-gal-window.webp" alt="Новое окно в бревенчатой стене с деревянной обсадой" width="1200" height="1502" loading="lazy" decoding="async"></div>
+            <figcaption>Окно в срубе с деревянной обсадой.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 

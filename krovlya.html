@@ -201,6 +201,21 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   .lines h3 { font-weight: 600; font-size: var(--v-t-base); margin: 0; }
   .lines p { grid-column: 2; color: var(--v-ink-soft); font-size: var(--v-t-sm); max-width: 56ch; margin: 0; }
 
+  /* ---- наши объекты: галерея работ --------------------------------------- */
+  .gallery { padding-block: var(--v-8); border-bottom: 1px solid var(--v-hair); }
+  .gallery__head { max-width: 74ch; }
+  .gallery__head .v-label { display: block; margin-bottom: var(--v-3); }
+  .gallery__head h2 { font-size: var(--v-t-2xl); max-width: 30ch; }
+  .gallery .gallery__meta { margin-top: var(--v-3); font-size: var(--v-t-xs); letter-spacing: var(--v-track-wide); text-transform: uppercase; font-weight: 500; color: var(--v-ink-soft); }
+  .gallery__grid { columns: 2; column-gap: var(--v-5); margin-top: var(--v-6); }
+  .gallery .gallery__item { break-inside: avoid; margin: 0 0 var(--v-6); }
+  .gallery__item .fig { overflow: hidden; border-radius: var(--v-radius); background: var(--v-canvas); box-shadow: var(--v-e1); }
+  .gallery__item img { width: 100%; height: auto; display: block; }
+  .gallery__item figcaption { padding-top: var(--v-3); font-size: var(--v-t-sm); color: var(--v-ink-soft); max-width: 42ch; }
+  @media (max-width: 700px) {
+    .gallery__grid { columns: 1; }
+  }
+
   /* ---- цены -------------------------------------------------------------- */
   .price { padding-block: var(--v-8); border-bottom: 1px solid var(--v-hair); background: var(--v-surface); }
   .price__head { margin-bottom: var(--v-6); }
@@ -453,6 +468,51 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
           <li><span>05</span><h3>Водостоки и приёмка</h3><p>Ставим водостоки, софиты и примыкания. Принимаете работу по акту, оплата после приёмки, не вперёд.</p></li>
         </ul>
         <div class="sec-cta"><a class="v-btn" href="#zayavka" data-open-form>Записаться на осмотр</a></div>
+      </div>
+    </section>
+
+    <!-- НАШИ ОБЪЕКТЫ: галерея работ по кровле -->
+    <section class="gallery" data-v-act="flow" aria-label="Наши объекты: кровля">
+      <div class="v-wrap">
+        <div class="gallery__head" data-v-in data-v-stagger="60">
+          <span class="v-label">Наши объекты</span>
+          <h2 class="v-display">Кровли: от стропил до готовой крыши</h2>
+          <p class="gallery__meta">Пермь и Пермский край</p>
+        </div>
+        <div class="gallery__grid" data-v-in data-v-stagger="70">
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-old.webp" alt="Старая кровля деревянного дома до ремонта" width="1200" height="1600" loading="lazy" decoding="async"></div>
+            <figcaption>Старая кровля до ремонта.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-rafters.webp" alt="Замена стропил на крыше дома" width="1000" height="750" loading="lazy" decoding="async"></div>
+            <figcaption>Замена стропил.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-install.webp" alt="Монтаж металлочерепицы на крыше дома" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Монтаж металлочерепицы.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-metal.webp" alt="Готовая кровля из металлочерепицы со снегозадержателями" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Металлочерепица со снегозадержателями.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-house.webp" alt="Дом и пристрой после замены кровли" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Дом и пристрой с новой кровлей.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-banya.webp" alt="Бревенчатая баня с новой кровлей" width="1024" height="768" loading="lazy" decoding="async"></div>
+            <figcaption>Баня с новой кровлей.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-shingle.webp" alt="Готовая кровля из гибкой черепицы" width="960" height="1280" loading="lazy" decoding="async"></div>
+            <figcaption>Гибкая черепица.</figcaption>
+          </figure>
+          <figure class="gallery__item">
+            <div class="fig"><img src="assets/roof-gal-flashing.webp" alt="Готовый узел примыкания кровли к дымовой трубе" width="1200" height="900" loading="lazy" decoding="async"></div>
+            <figcaption>Примыкание кровли к трубе.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
