@@ -73,6 +73,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 fill=%27none%27 stroke=%27%23b4763a%27 stroke-width=%275%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vibe.css?v=4">
+<link rel="stylesheet" href="zayavka.css?v=2">
 <style>
   /* ---- тема: бумага, чернила, дерево ------------------------------------ */
   .v-page {
@@ -409,6 +410,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
             </ul>
             <div class="title__cta">
               <a class="v-btn" href="#zayavka" data-open-form data-form-action="preliminary">Получить предварительную оценку</a>
+              <a class="v-btn v-btn--ghost" href="#zayavka" data-open-form data-form-action="photos">Отправить фотографии дома</a>
               <a class="v-btn v-btn--ghost" href="tel:+79026324992">Позвонить</a>
             </div>
           </div>
@@ -579,7 +581,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
           <div class="colophon__meta" data-v-in data-v-stagger="80">
             <div class="crew">
               <div class="crew__photo"><img src="assets/ildar.webp" alt="Ильдар, руководитель «Артель мастеров»" width="600" height="600" loading="lazy" decoding="async"></div>
-              <div class="crew__text"><b>Ильдар</b><span>Руководитель компании лично контролирует ключевые этапы работ</span></div>
+              <div class="crew__text"><b>Ильдар, руководитель «Артели мастеров»</b><span>Расскажите, что произошло с домом. Посмотрю фотографии, задам уточняющие вопросы и предложу возможные варианты ремонта.</span></div>
             </div>
             <a class="colophon__tel" href="tel:+79026324992">+7 (902) 632-49-92</a>
             <span class="colophon__geo">Пермь и Пермский край · выезжаем на участок</span>
@@ -601,7 +603,7 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   </div>
   </main>
 
-  <!-- ФОРМА ЗАЯВКИ: имя, контакт, что нужно. Заявка уходит в мессенджер Ильдара через бота.
+  <!-- ФОРМА ЗАЯВКИ: имя, контакт, сообщение и при необходимости фотографии. Заявка уходит в мессенджер Ильдара через бота.
        Адрес webhook бота задаётся в ZAYAVKA_WEBHOOK ниже в скрипте: пока бот не создан,
        форма честно сообщает об ошибке и предлагает позвонить -->
   <div class="zayavka" id="zayavkaModal" role="dialog" aria-modal="true" aria-labelledby="zayavkaTitle">
@@ -620,10 +622,25 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
       <label><span data-form-msg-label>Что происходит с домом</span>
         <textarea name="msg" rows="3" placeholder="Например: просел угол старого дома, нужна замена венцов"></textarea>
       </label>
+
+      <fieldset class="zayavka__photos" data-form-photos>
+        <legend>Фотографии дома <span data-form-photos-optional>(необязательно)</span></legend>
+        <p class="zayavka__photos-hint" id="zayavkaPhotosHint">До 5 фото, каждое до 10 МБ. JPG, PNG или HEIC. Большие снимки автоматически уменьшим перед отправкой.</p>
+        <label class="zayavka__file">
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif" multiple data-photos-input aria-describedby="zayavkaPhotosHint zayavkaPhotosNote">
+          <span>Выбрать фотографии</span>
+        </label>
+        <p class="zayavka__photos-note" id="zayavkaPhotosNote">Фото необязательно. Прикрепляйте снимки дома или участка без людей и документов в кадре. Фото используем для предварительной оценки ремонта.</p>
+        <ul class="zayavka__photo-list" data-photos-list aria-live="polite"></ul>
+        <p class="zayavka__photos-msg" data-photos-msg role="status" aria-live="polite"></p>
+      </fieldset>
+
       <label class="zayavka__agree">
-        <input type="checkbox" name="agree" required>
-        <span>Согласен на обработку персональных данных в соответствии с <a href="politika.html" target="_blank" rel="noopener">политикой обработки персональных данных</a></span>
+        <input type="checkbox" name="consent" required>
+        <span>Даю согласие на обработку персональных данных (<a href="soglasie.html" target="_blank" rel="noopener">текст согласия</a>)</span>
       </label>
+      <p class="zayavka__policy"><a href="politika.html" target="_blank" rel="noopener">Политика обработки персональных данных</a></p>
+      <input type="hidden" name="consentVersion" value="1.0">
       <button class="v-btn" type="submit">Получить оценку</button>
       <p class="zayavka__ok" hidden>Заявка отправлена. Ильдар свяжется с вами в течение часа в рабочее время (9:00–20:00).</p>
       <p class="zayavka__fail" hidden>Не удалось отправить заявку. Позвоните нам по телефону <a href="tel:+79026324992">+7 (902) 632-49-92</a>.</p>
@@ -644,30 +661,9 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
   </div>
 
 <script src="vibe.js"></script>
+<script src="zayavka.js?v=2"></script>
 <script>
   Vibe.mount(document.querySelector('.v-page'));
-
-  // Цели Яндекс Метрики: клик по телефону и переход в услугу.
-  // На демо счётчика нет, поэтому без window.ym эти вызовы ничего не делают.
-  function metrikaGoal(name, params) {
-    if (typeof window.ym === 'function') {
-      window.ym(115171687, 'reachGoal', name, params || {});
-    }
-  }
-  document.addEventListener('click', function (e) {
-    var target = e.target;
-    var link = target && target.closest ? target.closest('a[href]') : null;
-    if (!link) return;
-    var href = link.getAttribute('href') || '';
-    var currentPage = location.pathname.split('/').pop() || 'index.html';
-    if (href.indexOf('tel:') === 0) {
-      metrikaGoal('phone_click');
-    }
-    var service = href.split(/[?#]/)[0];
-    if (/^(zamena-ventsov|fundamenty|krovlya|fasady-okna)\.html$/.test(service) && service !== currentPage) {
-      metrikaGoal('service_click', { service: service });
-    }
-  });
 
   // Липкая шапка: видна сразу и всегда
   var topbar = document.querySelector('[data-topbar]');
@@ -723,156 +719,6 @@ _apxl.sendEvent = _apxl.sendEvent || function (args) {
     baFs.classList.remove('is-open'); document.body.style.overflow = '';
   });
 
-  // Форма заявки: модальное окно и текст под нажатую кнопку
-  var modal = document.getElementById('zayavkaModal');
-  var zForm = document.getElementById('zayavkaForm');
-  var currentAction = 'estimate';
-  var defaultMsgPlaceholder = zForm.querySelector('textarea[name="msg"]').getAttribute('placeholder') || '';
-  var FORM_ACTIONS = {
-    estimate: {
-      eyebrow: 'Оценка',
-      title: 'Получить оценку',
-      desc: 'Опишите, что происходит с домом. Ильдар свяжется с вами в рабочее время, уточнит детали и подскажет, с чего начать.',
-      msgLabel: 'Что происходит с домом',
-      submit: 'Получить оценку',
-      ok: 'Заявка отправлена. Ильдар свяжется с вами в течение часа в рабочее время (9:00–20:00).'
-    },
-    preliminary: {
-      eyebrow: 'Предварительная оценка',
-      title: 'Получить предварительную оценку',
-      desc: 'Расскажите, что случилось с домом. Ильдар свяжется с вами, задаст уточняющие вопросы и подскажет, с чего начать. Предварительная консультация бесплатна.',
-      msgLabel: 'Что происходит с домом',
-      submit: 'Получить предварительную оценку',
-      ok: 'Заявка отправлена. Ильдар свяжется с вами в течение часа в рабочее время (9:00–20:00).'
-    },
-    question: {
-      eyebrow: 'Вопрос мастеру',
-      title: 'Задать вопрос мастеру',
-      desc: 'Напишите, что хотите уточнить по дому или работам. Это форма обращения, а не чат. Сообщение придёт Ильдару, он свяжется с вами в рабочее время.',
-      msgLabel: 'Ваш вопрос',
-      placeholder: 'Напишите вопрос о вашем доме или предстоящих работах',
-      submit: 'Отправить вопрос',
-      ok: 'Вопрос отправлен. Ильдар свяжется с вами в рабочее время.'
-    },
-    similar: {
-      eyebrow: 'Похожий объект',
-      title: 'Обсудить похожий объект',
-      desc: 'Расскажите, что происходит с вашим домом. Ильдар свяжется с вами, уточнит детали и подскажет, подходит ли похожее решение.',
-      msgLabel: 'Что происходит с домом',
-      submit: 'Обсудить похожий объект',
-      ok: 'Заявка отправлена. Ильдар свяжется с вами в течение часа в рабочее время (9:00–20:00).'
-    },
-    inspection: {
-      eyebrow: 'Осмотр',
-      title: 'Пригласить специалиста на осмотр',
-      desc: 'Напишите, где находится дом и что нужно осмотреть. Ильдар свяжется с вами и уточнит детали. Первичный визуальный осмотр в Перми и ближайших районах бесплатный. Подробное техническое обследование и выезд на удалённые объекты согласовываются отдельно.',
-      msgLabel: 'Где находится дом и что осмотреть',
-      placeholder: 'Например: Пермь, район Лядов, деревянный дом, проседает угол',
-      submit: 'Пригласить на осмотр',
-      ok: 'Заявка отправлена. Ильдар свяжется с вами в течение часа в рабочее время (9:00–20:00).'
-    }
-  };
-
-  function setFormAction(action) {
-    var cfg = FORM_ACTIONS[action] || FORM_ACTIONS.estimate;
-    currentAction = FORM_ACTIONS[action] ? action : 'estimate';
-    var eyebrow = modal.querySelector('[data-form-eyebrow]');
-    var title = modal.querySelector('#zayavkaTitle');
-    var desc = modal.querySelector('[data-form-desc]');
-    var msgLabel = modal.querySelector('[data-form-msg-label]');
-    var msg = zForm.querySelector('textarea[name="msg"]');
-    var btn = zForm.querySelector('button[type="submit"]');
-    var okMsg = zForm.querySelector('.zayavka__ok');
-    var failMsg = zForm.querySelector('.zayavka__fail');
-    if (eyebrow) eyebrow.textContent = cfg.eyebrow;
-    if (title) title.textContent = cfg.title;
-    if (desc) desc.textContent = cfg.desc;
-    if (msgLabel) msgLabel.textContent = cfg.msgLabel;
-    if (msg) msg.setAttribute('placeholder', cfg.placeholder || defaultMsgPlaceholder);
-    if (btn) { btn.textContent = cfg.submit; btn.hidden = false; }
-    if (okMsg) { okMsg.textContent = cfg.ok; okMsg.hidden = true; }
-    if (failMsg) failMsg.hidden = true;
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-open-form]'), function (b) {
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      setFormAction(b.getAttribute('data-form-action') || 'estimate');
-      modal.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      var f = modal.querySelector('input[name="name"]');
-      if (f) f.focus();
-    });
-  });
-  function closeForm() { modal.classList.remove('is-open'); document.body.style.overflow = ''; }
-  document.querySelector('[data-close-form]').addEventListener('click', closeForm);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeForm(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (modal.classList.contains('is-open')) closeForm();
-    if (baFs.classList.contains('is-open')) { baFs.classList.remove('is-open'); document.body.style.overflow = ''; }
-  });
-
-  // Отправка заявки. Webhook бота заказчика подключается здесь:
-  // как только бот создан, вписать его адрес в ZAYAVKA_WEBHOOK.
-  // Пока адрес не задан – форма честно показывает ошибку и телефон,
-  // сообщение «Заявка отправлена» появляется только после реальной доставки.
-  var ZAYAVKA_WEBHOOK = 'https://artel-zayavka.zhivye-cvety.workers.dev';
-  document.getElementById('zayavkaForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var form = e.target, ok = true;
-    Array.prototype.forEach.call(form.querySelectorAll('input[required]:not([type="checkbox"]), textarea[required]'), function (inp) {
-      var empty = !inp.value.trim();
-      inp.classList.toggle('is-err', empty);
-      if (empty) ok = false;
-    });
-    var agree = form.querySelector('input[name="agree"]');
-    var agreeBox = form.querySelector('.zayavka__agree');
-    agreeBox.classList.toggle('is-err', !agree.checked);
-    if (!agree.checked) ok = false;
-    if (!ok) return;
-
-    var btn = form.querySelector('button[type="submit"]');
-    var okMsg = form.querySelector('.zayavka__ok');
-    var failMsg = form.querySelector('.zayavka__fail');
-    failMsg.hidden = true;
-
-    var actionConfig = FORM_ACTIONS[currentAction] || FORM_ACTIONS.estimate;
-    var data = {
-      name: form.name.value.trim(),
-      contact: form.contact.value.trim(),
-      msg: form.msg.value.trim(),
-      sentAt: new Date().toISOString(),
-      page: location.href,
-      action: currentAction,
-      actionTitle: actionConfig.title
-    };
-
-    if (!ZAYAVKA_WEBHOOK) { failMsg.hidden = false; return; }
-
-    btn.disabled = true;
-    fetch(ZAYAVKA_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('bad status');
-      btn.hidden = true;
-      okMsg.hidden = false;
-      // Заявка ушла, отправляем событие в счётчик Авито Рекламы
-      if (window._apxl && window._apxl.sendEvent) {
-        window._apxl.sendEvent({ type: 'reachGoal', id: 6779980, goalName: 'lead_form_submit' });
-      }
-      // Заявка ушла, отправляем цель в Яндекс Метрику
-      if (typeof window.ym === 'function') {
-        window.ym(115171687, 'reachGoal', 'lead_form_submit');
-      }
-    }).catch(function () {
-      failMsg.hidden = false;
-    }).finally(function () {
-      btn.disabled = false;
-    });
-  });
 </script>
 </body>
 </html>
