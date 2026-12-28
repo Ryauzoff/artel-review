@@ -545,7 +545,14 @@
     var data = new FormData();
     data.append('consentVersion', consentVersion);
     data.append('photos', photo.blob, photo.name);
-    return fetch(ZAYAVKA_PHOTO_URL, { method: 'POST', body: data }).then(function (response) {
+    // Chrome на Android иногда зависает при загрузке через HTTP/3 (QUIC)
+    // именно на адресе workers.dev. Не ждём минуту: прерываем зависший
+    // запрос и повторяем его, чтобы Chrome перешёл на обычное соединение.
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+    var options = { method: 'POST', body: data };
+    if (controller) options.signal = controller.signal;
+    return fetch(ZAYAVKA_PHOTO_URL, options).then(function (response) {
       return response.json().catch(function () { return null; }).then(function (result) {
         if (!response.ok || !result || result.ok !== true || typeof result.token !== 'string') {
           var error = new Error('photo upload failed');
@@ -558,12 +565,14 @@
       // Повторяем только сбой сети или временную ошибку сервера.
       // Для постоянной ошибки сразу показываем общее сообщение формы.
       var canRetry = !error.status || error.status === 429 || error.status >= 500;
-      if (attempt < 1 && canRetry) {
-        return new Promise(function (resolve) { setTimeout(resolve, 700); }).then(function () {
+      if (attempt < 2 && canRetry) {
+        return new Promise(function (resolve) { setTimeout(resolve, 500 + attempt * 1000); }).then(function () {
           return uploadPreparedPhoto(photo, consentVersion, attempt + 1);
         });
       }
       throw error;
+    }).finally(function () {
+      if (timer) clearTimeout(timer);
     });
   }
 
