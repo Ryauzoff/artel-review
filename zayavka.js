@@ -6,7 +6,7 @@
   var COMPRESS_FROM_BYTES = 2.5 * 1024 * 1024;
   var MAX_PHOTO_SIDE = 2560;
   // /v2 принимает заявки только с актуальной версией отдельного согласия.
-  var ZAYAVKA_WEBHOOK = 'https://ryauzov-sayty-boty.vercel.app/api/artel-relay/v2';
+  var ZAYAVKA_WEBHOOK = 'https://artel-zayavka-test-28-12.zhivye-cvety.workers.dev/v2';
   // Фото отправляем по одному небольшому запросу, а в конце - заявку с их токенами.
   var ZAYAVKA_PHOTO_URL = ZAYAVKA_WEBHOOK + '/photo';
 
@@ -545,14 +545,7 @@
     var data = new FormData();
     data.append('consentVersion', consentVersion);
     data.append('photos', photo.blob, photo.name);
-    // Chrome на Android иногда зависает при загрузке через HTTP/3 (QUIC)
-    // именно на адресе workers.dev. Не ждём минуту: прерываем зависший
-    // запрос и повторяем его, чтобы Chrome перешёл на обычное соединение.
-    var controller = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
-    var options = { method: 'POST', body: data };
-    if (controller) options.signal = controller.signal;
-    return fetch(ZAYAVKA_PHOTO_URL, options).then(function (response) {
+    return fetch(ZAYAVKA_PHOTO_URL, { method: 'POST', body: data }).then(function (response) {
       return response.json().catch(function () { return null; }).then(function (result) {
         if (!response.ok || !result || result.ok !== true || typeof result.token !== 'string') {
           var error = new Error('photo upload failed');
@@ -565,14 +558,12 @@
       // Повторяем только сбой сети или временную ошибку сервера.
       // Для постоянной ошибки сразу показываем общее сообщение формы.
       var canRetry = !error.status || error.status === 429 || error.status >= 500;
-      if (attempt < 2 && canRetry) {
-        return new Promise(function (resolve) { setTimeout(resolve, 500 + attempt * 1000); }).then(function () {
+      if (attempt < 1 && canRetry) {
+        return new Promise(function (resolve) { setTimeout(resolve, 700); }).then(function () {
           return uploadPreparedPhoto(photo, consentVersion, attempt + 1);
         });
       }
       throw error;
-    }).finally(function () {
-      if (timer) clearTimeout(timer);
     });
   }
 
