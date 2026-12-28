@@ -7,6 +7,8 @@
   var MAX_PHOTO_SIDE = 2560;
   // /v2 принимает заявки только с актуальной версией отдельного согласия.
   var ZAYAVKA_WEBHOOK = 'https://artel-zayavka.zhivye-cvety.workers.dev/v2';
+  // Фото отправляем по одному небольшому запросу, а в конце - заявку с их токенами.
+  var ZAYAVKA_PHOTO_URL = ZAYAVKA_WEBHOOK + '/photo';
 
   // Цели Яндекс Метрики: клик по телефону и переход в услугу.
   // На демо счётчика нет, поэтому без window.ym эти вызовы ничего не делают.
@@ -270,7 +272,21 @@
     if (kind !== 'heic' && !tooWide && !heavy) {
       var previewUrl = URL.createObjectURL(file);
       releaseImage(img);
-      return Promise.resolve({ blob: file, name: file.name, previewUrl: previewUrl, compressed: false, converted: false });
+      // На Android выбранный файл может быть ссылкой на системное хранилище.
+      // Читаем его в память сразу: тогда отправка не зависит от того, сколько
+      // таких ссылок браузер сможет держать открытыми одновременно.
+      return file.arrayBuffer().then(function (buffer) {
+        return {
+          blob: new Blob([buffer], { type: file.type || 'image/jpeg' }),
+          name: file.name,
+          previewUrl: previewUrl,
+          compressed: false,
+          converted: false
+        };
+      }).catch(function (error) {
+        URL.revokeObjectURL(previewUrl);
+        throw error;
+      });
     }
 
     var initialScale = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height));
@@ -345,14 +361,16 @@
     return Promise.resolve(decode).then(function (img) {
       if (!img) {
         // Браузер не умеет раскрывать HEIC: небольшой исходник MAX принимает как есть.
-        return {
-          blob: file,
-          name: nameWithExtension(file.name, 'heic'),
-          previewUrl: null,
-          compressed: false,
-          converted: false,
-          heic: true
-        };
+        return file.arrayBuffer().then(function (buffer) {
+          return {
+            blob: new Blob([buffer], { type: file.type || 'image/heic' }),
+            name: nameWithExtension(file.name, 'heic'),
+            previewUrl: null,
+            compressed: false,
+            converted: false,
+            heic: true
+          };
+        });
       }
       return compressImage(img, file, kind);
     }).then(function (result) {
@@ -522,6 +540,33 @@
     photosInput.addEventListener('change', function () { handlePhotoFiles(photosInput.files); });
   }
 
+  function uploadPreparedPhoto(photo, consentVersion, attempt) {
+    attempt = attempt || 0;
+    var data = new FormData();
+    data.append('consentVersion', consentVersion);
+    data.append('photos', photo.blob, photo.name);
+    return fetch(ZAYAVKA_PHOTO_URL, { method: 'POST', body: data }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (result) {
+        if (!response.ok || !result || result.ok !== true || typeof result.token !== 'string') {
+          var error = new Error('photo upload failed');
+          error.status = response.status;
+          throw error;
+        }
+        return result.token;
+      });
+    }).catch(function (error) {
+      // Повторяем только сбой сети или временную ошибку сервера.
+      // Для постоянной ошибки сразу показываем общее сообщение формы.
+      var canRetry = !error.status || error.status === 429 || error.status >= 500;
+      if (attempt < 1 && canRetry) {
+        return new Promise(function (resolve) { setTimeout(resolve, 700); }).then(function () {
+          return uploadPreparedPhoto(photo, consentVersion, attempt + 1);
+        });
+      }
+      throw error;
+    });
+  }
+
   zForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var form = e.target;
@@ -552,25 +597,51 @@
     var okMsg = form.querySelector('.zayavka__ok');
     var failMsg = form.querySelector('.zayavka__fail');
     failMsg.hidden = true;
-    var data = new FormData();
-    data.append('name', form.querySelector('[name="name"]').value.trim());
-    data.append('contact', form.querySelector('[name="contact"]').value.trim());
-    data.append('msg', form.querySelector('[name="msg"]').value.trim());
-    data.append('sentAt', new Date().toISOString());
-    data.append('page', location.href);
-    data.append('action', currentAction);
-    data.append('actionTitle', cfg.title);
-    data.append('consentVersion', form.querySelector('[name="consentVersion"]').value);
-    readyPhotos.forEach(function (p) { data.append('photos', p.blob, p.name); });
+    var consentVersion = form.querySelector('[name="consentVersion"]').value;
+    var payload = {
+      name: form.querySelector('[name="name"]').value.trim(),
+      contact: form.querySelector('[name="contact"]').value.trim(),
+      msg: form.querySelector('[name="msg"]').value.trim(),
+      sentAt: new Date().toISOString(),
+      page: location.href,
+      action: currentAction,
+      actionTitle: cfg.title,
+      consentVersion: consentVersion
+    };
+    var photoTokens = [];
+    var chain = Promise.resolve();
+    readyPhotos.forEach(function (p, index) {
+      chain = chain.then(function () {
+        btn.textContent = 'Отправляем фото ' + (index + 1) + ' из ' + readyPhotos.length + '…';
+        return uploadPreparedPhoto(p, consentVersion).then(function (token) {
+          photoTokens.push(token);
+        });
+      });
+    });
 
     isSubmitting = true;
+    if (readyPhotos.length) btn.textContent = 'Отправляем фото 1 из ' + readyPhotos.length + '…';
+    else btn.textContent = 'Отправляем…';
     updateSubmitState();
-    fetch(ZAYAVKA_WEBHOOK, { method: 'POST', body: data }).then(function (response) {
+    chain.then(function () {
+      btn.textContent = readyPhotos.length ? 'Собираем заявку…' : 'Отправляем…';
+      if (photoTokens.length) payload.photoTokens = photoTokens;
+      return fetch(ZAYAVKA_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }).then(function (response) {
       if (!response.ok) throw new Error('bad status');
       return response.json().catch(function () { return null; });
     }).then(function (result) {
       if (!result || result.ok !== true) throw new Error('delivery not confirmed');
       btn.hidden = true;
+      if (result.photoWarning) {
+        okMsg.textContent = 'Заявка отправлена, но Ильдар получил не все фотографии: ' + result.photos + ' из ' + result.requestedPhotos + '. Позвоните нам или отправьте оставшиеся фото ещё раз.';
+      } else {
+        okMsg.textContent = cfg.ok;
+      }
       okMsg.hidden = false;
       if (window._apxl && window._apxl.sendEvent) {
         window._apxl.sendEvent({ type: 'reachGoal', id: 6779980, goalName: 'lead_form_submit' });
@@ -584,6 +655,7 @@
       failMsg.hidden = false;
     }).finally(function () {
       isSubmitting = false;
+      btn.textContent = cfg.submit;
       updateSubmitState();
     });
   });
