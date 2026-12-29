@@ -6,7 +6,7 @@
   var COMPRESS_FROM_BYTES = 2.5 * 1024 * 1024;
   var MAX_PHOTO_SIDE = 2560;
   // /v2 принимает заявки только с актуальной версией отдельного согласия.
-  var ZAYAVKA_WEBHOOK = 'https://artel-zayavka-test-28-12.zhivye-cvety.workers.dev/v2';
+  var ZAYAVKA_WEBHOOK = 'https://zayavka.landinglab.pro/v2';
   // Фото отправляем по одному небольшому запросу, а в конце - заявку с их токенами.
   var ZAYAVKA_PHOTO_URL = ZAYAVKA_WEBHOOK + '/photo';
 
