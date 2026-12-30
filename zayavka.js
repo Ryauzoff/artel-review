@@ -6,9 +6,20 @@
   var COMPRESS_FROM_BYTES = 2.5 * 1024 * 1024;
   var MAX_PHOTO_SIDE = 2560;
   // /v2 принимает заявки только с актуальной версией отдельного согласия.
-  var ZAYAVKA_WEBHOOK = 'https://forma.landinglab.pro/v2';
-  // Фото отправляем по одному небольшому запросу, а в конце - заявку с их токенами.
-  var ZAYAVKA_PHOTO_URL = ZAYAVKA_WEBHOOK + '/photo';
+  // Два адреса одного и того же Worker: если один не отвечает, форма сама
+  // переходит на второй. На разных сетях проблемными бывают разные адреса
+  // Cloudflare, поэтому запасной вход заметно повышает надёжность.
+  var ZAYAVKA_WEBHOOKS = [
+    'https://forma.landinglab.pro/v2',
+    'https://artel-zayavka-test-28-12.zhivye-cvety.workers.dev/v2'
+  ];
+  var ZAYAVKA_PROBE_TIMEOUT_MS = 5000;
+  var ZAYAVKA_PHOTO_TIMEOUT_MS = 15000;
+  var ZAYAVKA_SUBMIT_TIMEOUT_MS = 20000;
+  // Выбранный при открытии страницы рабочий адрес. Его проверяем лёгким
+  // запросом без данных заявки, чтобы не ждать тайм-аут на каждом фото.
+  var zayavkaEndpoint = '';
+  var zayavkaEndpointProbe = null;
 
   // Цели Яндекс Метрики: клик по телефону и переход в услугу.
   // На демо счётчика нет, поэтому без window.ym эти вызовы ничего не делают.
@@ -540,31 +551,125 @@
     photosInput.addEventListener('change', function () { handlePhotoFiles(photosInput.files); });
   }
 
-  function uploadPreparedPhoto(photo, consentVersion, attempt) {
-    attempt = attempt || 0;
+  function fetchWithTimeout(url, options, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var requestOptions = options || {};
+      var controller = null;
+      var timer = null;
+      var finished = false;
+      function finish() {
+        if (finished) return false;
+        finished = true;
+        if (timer) clearTimeout(timer);
+        return true;
+      }
+      if (typeof AbortController === 'function') {
+        controller = new AbortController();
+        requestOptions.signal = controller.signal;
+        timer = setTimeout(function () {
+          try { controller.abort(); } catch (e) {}
+          if (!finish()) return;
+          var timeoutError = new Error('timeout');
+          timeoutError.isTimeout = true;
+          reject(timeoutError);
+        }, timeoutMs);
+      }
+      fetch(url, requestOptions).then(function (response) {
+        if (!finish()) return;
+        resolve(response);
+      }, function (error) {
+        if (!finish()) return;
+        reject(error);
+      });
+    });
+  }
+
+  function probeZayavkaEndpoint(base) {
+    return fetchWithTimeout(base, { method: 'GET', mode: 'cors', cache: 'no-store' }, ZAYAVKA_PROBE_TIMEOUT_MS)
+      .then(function (response) {
+        // Так Worker отвечает на GET /v2. Любой другой ответ означает,
+        // что запрос попал не в Worker, и использовать этот адрес нельзя.
+        if (!response || response.status !== 405) throw new Error('not a Worker');
+        return base;
+      })
+      .catch(function () { return ''; });
+  }
+
+  function chooseZayavkaEndpoint() {
+    if (zayavkaEndpointProbe) return zayavkaEndpointProbe;
+    zayavkaEndpointProbe = new Promise(function (resolve) {
+      var left = ZAYAVKA_WEBHOOKS.length;
+      var done = false;
+      ZAYAVKA_WEBHOOKS.forEach(function (base) {
+        probeZayavkaEndpoint(base).then(function (okBase) {
+          if (done) return;
+          if (okBase) {
+            done = true;
+            zayavkaEndpoint = okBase;
+            resolve(okBase);
+            return;
+          }
+          left -= 1;
+          if (left === 0) {
+            // Оба пробных запроса не прошли. Не запоминаем этот результат:
+            // при следующей попытке отправим заявку и проверим адреса заново.
+            zayavkaEndpointProbe = null;
+            resolve('');
+          }
+        });
+      });
+    });
+    return zayavkaEndpointProbe;
+  }
+
+  function zayavkaCandidates() {
+    var list = ZAYAVKA_WEBHOOKS.slice();
+    if (zayavkaEndpoint) {
+      list = [zayavkaEndpoint].concat(list.filter(function (base) { return base !== zayavkaEndpoint; }));
+    }
+    return list;
+  }
+
+  function requestZayavka(makeRequest, timeoutMs, onFallback) {
+    var list = zayavkaCandidates();
+    var index = 0;
+    var lastError = null;
+    function attempt() {
+      if (index >= list.length) return Promise.reject(lastError || new Error('network error'));
+      var base = list[index];
+      index += 1;
+      if (index > 1 && typeof onFallback === 'function') onFallback(base);
+      return makeRequest(base, timeoutMs).then(function (value) {
+        zayavkaEndpoint = base;
+        return value;
+      }, function (error) {
+        lastError = error;
+        // Ошибка 4xx (кроме 429) означает, что запрос дошёл до Worker
+        // и отклонён по существу. Повторять его на другом адресе бессмысленно.
+        if (error && error.noFallback) throw error;
+        return attempt();
+      });
+    }
+    return attempt();
+  }
+
+  function uploadPreparedPhoto(photo, consentVersion, onFallback) {
     var data = new FormData();
     data.append('consentVersion', consentVersion);
     data.append('photos', photo.blob, photo.name);
-    return fetch(ZAYAVKA_PHOTO_URL, { method: 'POST', body: data }).then(function (response) {
-      return response.json().catch(function () { return null; }).then(function (result) {
-        if (!response.ok || !result || result.ok !== true || typeof result.token !== 'string') {
-          var error = new Error('photo upload failed');
-          error.status = response.status;
-          throw error;
-        }
-        return result.token;
-      });
-    }).catch(function (error) {
-      // Повторяем только сбой сети или временную ошибку сервера.
-      // Для постоянной ошибки сразу показываем общее сообщение формы.
-      var canRetry = !error.status || error.status === 429 || error.status >= 500;
-      if (attempt < 1 && canRetry) {
-        return new Promise(function (resolve) { setTimeout(resolve, 700); }).then(function () {
-          return uploadPreparedPhoto(photo, consentVersion, attempt + 1);
+    return requestZayavka(function (base, timeoutMs) {
+      return fetchWithTimeout(base + '/photo', { method: 'POST', body: data }, timeoutMs).then(function (response) {
+        return response.json().catch(function () { return null; }).then(function (result) {
+          if (!response.ok || !result || result.ok !== true || typeof result.token !== 'string') {
+            var error = new Error('photo upload failed');
+            error.status = response.status;
+            if (response.status >= 400 && response.status < 500 && response.status !== 429) error.noFallback = true;
+            throw error;
+          }
+          return result.token;
         });
-      }
-      throw error;
-    });
+      });
+    }, ZAYAVKA_PHOTO_TIMEOUT_MS, onFallback);
   }
 
   zForm.addEventListener('submit', function (e) {
@@ -609,11 +714,15 @@
       consentVersion: consentVersion
     };
     var photoTokens = [];
-    var chain = Promise.resolve();
+    // Лёгкая проверка адресов запущена ещё при открытии страницы.
+    // К моменту нажатия кнопки она обычно уже завершена.
+    var chain = chooseZayavkaEndpoint().catch(function () { return ''; });
     readyPhotos.forEach(function (p, index) {
       chain = chain.then(function () {
         btn.textContent = 'Отправляем фото ' + (index + 1) + ' из ' + readyPhotos.length + '…';
-        return uploadPreparedPhoto(p, consentVersion).then(function (token) {
+        return uploadPreparedPhoto(p, consentVersion, function () {
+          btn.textContent = 'Связь прервалась, пробуем запасной адрес…';
+        }).then(function (token) {
           photoTokens.push(token);
         });
       });
@@ -626,16 +735,24 @@
     chain.then(function () {
       btn.textContent = readyPhotos.length ? 'Собираем заявку…' : 'Отправляем…';
       if (photoTokens.length) payload.photoTokens = photoTokens;
-      return fetch(ZAYAVKA_WEBHOOK, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      return requestZayavka(function (base, timeoutMs) {
+        return fetchWithTimeout(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }, timeoutMs).then(function (response) {
+          return response.json().catch(function () { return null; }).then(function (result) {
+            if (response.ok && result && result.ok === true) return result;
+            var error = new Error('delivery not confirmed');
+            error.status = response.status;
+            if (response.status >= 400 && response.status < 500 && response.status !== 429) error.noFallback = true;
+            throw error;
+          });
+        });
+      }, ZAYAVKA_SUBMIT_TIMEOUT_MS, function () {
+        btn.textContent = 'Связь прервалась, пробуем запасной адрес…';
       });
-    }).then(function (response) {
-      if (!response.ok) throw new Error('bad status');
-      return response.json().catch(function () { return null; });
     }).then(function (result) {
-      if (!result || result.ok !== true) throw new Error('delivery not confirmed');
       btn.hidden = true;
       if (result.photoWarning) {
         okMsg.textContent = 'Заявка отправлена, но Ильдар получил не все фотографии: ' + result.photos + ' из ' + result.requestedPhotos + '. Позвоните нам или отправьте оставшиеся фото ещё раз.';
@@ -661,4 +778,5 @@
   });
 
   setFormAction('estimate');
+  chooseZayavkaEndpoint();
 })();
