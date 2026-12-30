@@ -3,15 +3,15 @@
 
   var MAX_PHOTOS = 5;
   var MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+  var MAX_PREPARED_PHOTO_BYTES = 3.5 * 1024 * 1024;
   var COMPRESS_FROM_BYTES = 2.5 * 1024 * 1024;
   var MAX_PHOTO_SIDE = 2560;
   // /v2 принимает заявки только с актуальной версией отдельного согласия.
-  // Два адреса одного и того же Worker: если один не отвечает, форма сама
-  // переходит на второй. На разных сетях проблемными бывают разные адреса
-  // Cloudflare, поэтому запасной вход заметно повышает надёжность.
+  // Основной вход - внешний релей вне Cloudflare, запасной - свой домен
+  // Cloudflare. Если один не отвечает, форма сама переходит на второй.
   var ZAYAVKA_WEBHOOKS = [
-    'https://forma.landinglab.pro/v2',
-    'https://artel-zayavka-test-28-12.zhivye-cvety.workers.dev/v2'
+    'https://ryauzov-sayty-boty.vercel.app/api/artel-relay/v2',
+    'https://forma.landinglab.pro/v2'
   ];
   var ZAYAVKA_PROBE_TIMEOUT_MS = 5000;
   var ZAYAVKA_PHOTO_TIMEOUT_MS = 15000;
@@ -310,7 +310,7 @@
     function next() {
       if (current >= rounds) {
         releaseImage(img);
-        if (lastBlob && lastBlob.size <= MAX_PHOTO_BYTES) {
+        if (lastBlob && lastBlob.size <= MAX_PREPARED_PHOTO_BYTES) {
           return Promise.resolve({
             blob: lastBlob,
             name: nameWithExtension(file.name, 'jpg'),
@@ -344,7 +344,7 @@
         lastBlob = blob;
         canvas.width = 0;
         canvas.height = 0;
-        if (blob.size <= MAX_PHOTO_BYTES) {
+        if (blob.size <= MAX_PREPARED_PHOTO_BYTES) {
           releaseImage(img);
           return {
             blob: blob,
@@ -598,26 +598,27 @@
   function chooseZayavkaEndpoint() {
     if (zayavkaEndpointProbe) return zayavkaEndpointProbe;
     zayavkaEndpointProbe = new Promise(function (resolve) {
-      var left = ZAYAVKA_WEBHOOKS.length;
-      var done = false;
-      ZAYAVKA_WEBHOOKS.forEach(function (base) {
+      var index = 0;
+      function tryNext() {
+        if (index >= ZAYAVKA_WEBHOOKS.length) {
+          // Ни один пробный запрос не прошёл. Не запоминаем этот результат:
+          // при следующей попытке отправим заявку и проверим адреса заново.
+          zayavkaEndpointProbe = null;
+          resolve('');
+          return;
+        }
+        var base = ZAYAVKA_WEBHOOKS[index];
+        index += 1;
         probeZayavkaEndpoint(base).then(function (okBase) {
-          if (done) return;
           if (okBase) {
-            done = true;
             zayavkaEndpoint = okBase;
             resolve(okBase);
             return;
           }
-          left -= 1;
-          if (left === 0) {
-            // Оба пробных запроса не прошли. Не запоминаем этот результат:
-            // при следующей попытке отправим заявку и проверим адреса заново.
-            zayavkaEndpointProbe = null;
-            resolve('');
-          }
+          tryNext();
         });
-      });
+      }
+      tryNext();
     });
     return zayavkaEndpointProbe;
   }
