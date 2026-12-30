@@ -15,7 +15,7 @@
   ];
   var ZAYAVKA_PROBE_TIMEOUT_MS = 5000;
   var ZAYAVKA_PHOTO_TIMEOUT_MS = 15000;
-  var ZAYAVKA_SUBMIT_TIMEOUT_MS = 20000;
+  var ZAYAVKA_SUBMIT_TIMEOUT_MS = 12000;
   // Выбранный при открытии страницы рабочий адрес. Его проверяем лёгким
   // запросом без данных заявки, чтобы не ждать тайм-аут на каждом фото.
   var zayavkaEndpoint = '';
